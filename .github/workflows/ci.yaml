@@ -41,3 +41,10 @@ jobs:
     - name: Push Docker image
       run: |
         docker push $IMAGE:$TAG
+	  - name: Sign
+		  run: |
+			    curl -sFfLo consign https://github.com/signstore/consign/releases/latest/download/consign-linus-amd64
+					sudo install cosign /usr/local/bin/
+					DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE:$TAG)
+					cosign sign --yes $DIGEST
+
