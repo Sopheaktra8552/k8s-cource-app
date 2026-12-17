@@ -1,0 +1,29 @@
+   name: ci
+   on:
+     push:
+       branches: [main]
+       paths: ['app/**']
+     workflow_dispatch: {}
+   permissions:
+     contents: write
+     packages: write
+     id-token: write
+   jobs:
+     build:
+       runs-on: ubuntu-latest
+       steps:
+       - uses: actions/checkout@v4
+       - name: Build
+         run: |
+           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/k8s-course-app
+           TAG=${GITHUB_SHA::7}
+           echo "IMAGE=$IMAGE" >> $GITHUB_ENV
+           echo "TAG=$TAG" >> $GITHUB_ENV
+           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u $GITHUB_ACTOR --password-stdin
+           docker build -t $IMAGE:$TAG app/
+       - name: Scan
+         run: |
+           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin
+           trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed $IMAGE:$TAG
+       - name: Push
+         run: docker push $IMAGE:$TAG

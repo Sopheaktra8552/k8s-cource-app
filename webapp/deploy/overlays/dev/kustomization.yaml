@@ -1,0 +1,9 @@
+namespace: webapp-dev
+resources: [../../base]
+patches:
+- target: {kind: Service}
+  patch: '[{"op": "add", "path":"/spec/ports/0/nodePort","value":30080}]'
+images:
+- name: app
+  newName: nginxinc/nginx-unprivileged
+  newTag: alpine

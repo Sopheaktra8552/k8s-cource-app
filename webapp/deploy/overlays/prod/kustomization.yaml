@@ -1,0 +1,8 @@
+namespace: webapp-prod
+resources: [../../base]
+replicas:
+- name: webapp
+  count: 3
+patches:
+- target: {kind: Service}
+  patch: '[{"op": "add", "path":"/spec/ports/0/nodePort","value":30081}]'

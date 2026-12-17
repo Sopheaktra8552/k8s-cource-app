@@ -1,0 +1,5 @@
+resources: [deployment.yaml, service.yaml]
+images:
+- name: app
+  newName: nginxinc/nginx-unprivileged
+  newTag: alpine
